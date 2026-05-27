@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enhancing Pre-service Teachers' Global Englishes Awareness through GenAI-Integrated Lesson Study</title>
+  <style>
+    :root {
+      --dark: #361a54;
+      --bright: #993bff;
+      --tint: #f0e6ff;
+      --paper: #fafafa;
+      --ink: #361a54;
+      --muted: #3c4860;
+      --line: #d3dae6;
+      --soft: #c5d3e2;
+      --shadow: 0 18px 60px rgba(54, 26, 84, 0.12);
+      --container: 1480px;
+      --font-sans: "UCL Sans", Arial, Helvetica, sans-serif;
+      --base: 19px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: var(--base);
+      line-height: 1.45;
+      overflow: hidden;
+    }
+    h1, h2, h3, .kicker, .chip, .section-label, .nav-dots button, .deck-hint {
+      font-family: var(--font-sans);
+      letter-spacing: -0.02em;
+    }
+    .deck {
+      height: 100vh;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+    .deck::-webkit-scrollbar { width: 0; }
+    .logo-fixed {
+      position: fixed;
+      right: 18px;
+      bottom: 14px;
+      width: 150px;
+      z-index: 40;
+      opacity: 0.92;
+      pointer-events: none;
+      transition: width 180ms ease, opacity 180ms ease;
+    }
+    .deck-nav {
+      position: fixed;
+      right: 18px;
+      top: 18px;
+      z-index: 50;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .deck-hint {
+      font-size: 0.74rem;
+      color: rgba(255,255,255,0.85);
+      background: rgba(54,26,84,0.72);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 999px;
+      padding: 9px 12px;
+      backdrop-filter: blur(8px);
+    }
+    .nav-dots {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .nav-dots button {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(54,26,84,0.24);
+      background: rgba(255,255,255,0.78);
+      cursor: pointer;
+      padding: 0;
+    }
+    .nav-dots button.active {
+      background: var(--bright);
+      border-color: var(--bright);
+      transform: scale(1.12);
+    }
+    section {
+      min-height: 100vh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      padding: 72px 28px 88px 56px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .section-inner {
+      width: min(var(--container), calc(100vw - 96px));
+      margin: 0 auto;
+      position: relative;
+    }
+    .hero, .closing {
+      background: var(--dark);
+      color: white;
+    }
+    .hero::before, .closing::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 104px;
+      background: var(--bright);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      align-items: center;
+      padding-left: 96px;
+    }
+    .kicker {
+      text-transform: uppercase;
+      font-size: 0.98rem;
+      color: #d8c2ff;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+    h1 {
+      font-size: clamp(3.6rem, 6.4vw, 5.4rem);
+      line-height: 0.95;
+      margin: 0 0 18px;
+    }
+    .hero p {
+      max-width: 35rem;
+      font-size: calc(1.16rem + 3px);
+      color: #eee7fb;
+    }
+    .author {
+      margin-top: 32px;
+      font-family: var(--font-sans);
+      font-size: 0.96rem;
+      color: #f4effc;
+    }
+    .hero .author {
+      font-size: calc(0.96rem * 2);
+      line-height: 1.18;
+    }
+    .content { background: var(--paper); }
+    .content::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 28px;
+      background: var(--bright);
+    }
+    .section-label {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .headline {
+      max-width: none;
+      width: 100%;
+      margin-bottom: 34px;
+      padding-right: 170px;
+    }
+    .headline h2 {
+      font-size: clamp(2.6rem, 4.4vw, 3.9rem);
+      line-height: 1.04;
+      margin: 0 0 10px;
+    }
+    .headline p {
+      max-width: 50rem;
+      color: var(--muted);
+      font-size: 1.08rem;
+      margin: 0;
+    }
+    .chip {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--tint);
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .agenda-grid, .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .card, .mini-card, .side-panel, .framework-card, .video-panel {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card { overflow: hidden; }
+    .card-strip {
+      background: var(--bright);
+      color: white;
+      padding: 14px 16px;
+      text-align: center;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: calc(1.02rem * 2);
+    }
+    .card-body {
+      padding: 18px 18px 16px;
+      color: var(--muted);
+      font-size: 1.5em;
+    }
+    .card-body ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .card-body li + li { margin-top: 10px; }
+    .card-summary {
+      padding: 0 18px 16px;
+      color: var(--muted);
+      font-style: italic;
+      font-size: calc(0.98rem * 1.5);
+    }
+    .divider {
+      background: var(--dark);
+      color: white;
+    }
+    .divider .spine-a,
+    .divider .spine-b,
+    .divider .spine-c {
+      position: absolute;
+      inset: 0 auto 0 0;
+    }
+    .divider .spine-a { width: 31px; background: var(--bright); }
+    .divider .spine-b { left: 31px; width: 74px; background: var(--dark); }
+    .divider .spine-c { left: 105px; width: 149px; background: var(--bright); }
+    .divider-copy {
+      margin-left: 290px;
+      max-width: 700px;
+    }
+    .divider-copy h2 {
+      font-size: clamp(3.1rem, 5.2vw, 4.8rem);
+      line-height: 0.96;
+      margin: 10px 0 16px;
+      font-family: var(--font-sans);
+    }
+    .divider-copy p {
+      margin: 0;
+      max-width: 46rem;
+      font-size: 2em;
+      line-height: 1.18;
+      color: rgba(255,255,255,0.9);
+    }
+    .asym, .framework-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.9fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .highlight-band {
+      background: linear-gradient(90deg, rgba(153,59,255,0.16), rgba(240,230,255,1));
+      padding: 22px 24px;
+      border-radius: 22px;
+      margin-bottom: 22px;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: calc(1.1rem * 4 / 3);
+      line-height: 1.15;
+    }
+    .mini-card, .side-panel, .framework-card, .video-panel {
+      padding: 18px;
+    }
+    .mini-card {
+      min-height: 190px;
+    }
+    .mini-card h3, .side-panel h3, .framework-card h3, .video-panel h3 {
+      margin: 0 0 10px;
+      color: var(--bright);
+      font-size: calc(1.08rem * 2);
+      font-family: var(--font-sans);
+    }
+    .mini-card p, .side-panel p, .framework-card p, .video-panel p {
+      margin: 0;
+      color: var(--muted);
+      font-size: calc(1.02rem * 1.5);
+    }
+    .framework-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .framework-card {
+      background: linear-gradient(180deg, #f8f1ff, #fff);
+    }
+    .closing-copy {
+      padding-left: 96px;
+      max-width: 900px;
+      text-align: center;
+    }
+    .closing h2 {
+      font-size: clamp(5.8rem, 10.4vw, 8.8rem);
+      line-height: 1.02;
+      margin: 0 0 18px;
+      font-family: var(--font-sans);
+    }
+    .closing h2 .en {
+      display: block;
+      white-space: nowrap;
+    }
+    .closing h2 .ko {
+      display: block;
+      margin-top: 28px;
+      font-size: 0.92em;
+      letter-spacing: -0.01em;
+    }
+    .closing h2 .zh {
+      display: block;
+      margin-top: 28px;
+      font-size: 0.92em;
+      letter-spacing: -0.01em;
+    }
+    .closing .author {
+      font-size: calc(0.96rem * 3);
+      line-height: 1.15;
+      margin: 0;
+    }
+    .closing .author + .author { margin-top: 6px; }
+    .closing-copy > h2 + .author { margin-top: 58px; }
+    .survey-card .card-body { font-size: 1.15em; padding: 14px 16px; }
+    .survey-card .checklist-item { margin-bottom: 6px; }
+    .closing ul {
+      max-width: 760px;
+      font-size: 1.08rem;
+      color: #eee7fb;
+    }
+    .closing li + li { margin-top: 12px; }
+    
+    /* Table styling */
+    .timeline-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1.2em;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .timeline-table th {
+      background: var(--dark);
+      color: white;
+      padding: 16px;
+      text-align: left;
+      font-weight: 700;
+    }
+    .timeline-table td {
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .timeline-table tr:last-child td {
+      border-bottom: none;
+    }
+    .timeline-table tr:nth-child(even) {
+      background: var(--paper);
+    }
+    
+    /* Pill styling */
+    .pill-card {
+      background: var(--bright);
+      border-radius: 9999px;
+      padding: 1.5rem 2rem;
+      color: #FFFFFF;
+      text-align: center;
+    }
+    .pill-card .number {
+      font-size: 28pt;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .pill-card .text {
+      font-size: 14pt;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    
+    /* Checklist styling */
+    .checklist-card {
+      background: #FAFAFA;
+      border-radius: 6px;
+      padding: 0.18in;
+      border: 1px solid var(--line);
+    }
+    .checklist-card .header-strip {
+      background: #993BFF;
+      color: #FFFFFF;
+      font-size: 15pt;
+      font-weight: 700;
+      text-align: center;
+      padding: 0.45in 0;
+      margin: -0.18in -0.18in 0.18in -0.18in;
+      border-radius: 6px 6px 0 0;
+    }
+    .checklist-item {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.08in;
+      font-size: 1.2em;
+      line-height: 1.45;
+    }
+    .checklist-item .check {
+      color: #361A54;
+      font-weight: 700;
+    }
+    .checklist-item .text {
+      color: #361A54;
+    }
+    
+    @media (max-width: 980px) {
+      :root { --base: 16px; }
+      body { overflow: auto; }
+      .deck { height: auto; overflow: visible; scroll-snap-type: none; }
+      .nav-dots, .deck-nav { display: none; }
+      .hero-grid, .asym, .framework-layout, .agenda-grid, .mini-grid, .framework-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-grid, .closing-copy, .divider-copy { padding-left: 0; margin-left: 0; }
+      .hero::before, .closing::before, .content::before { width: 16px; }
+      section { min-height: auto; padding-left: 28px; }
+      .section-inner { width: min(var(--container), calc(100vw - 44px)); }
+      .logo-fixed { width: 110px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-nav"><div class="deck-hint">Use wheel, arrows, or dots</div></div>
+  <div class="nav-dots">
+    <!-- Dots generated by JS -->
+  </div>
+  <img class="logo-fixed" id="logoFixed" src="white_ucl_logo.jpg" alt="UCL logo">
+
+  <main class="deck" id="deck">
+    <!-- Slide 1 -->
+    <section class="hero" data-title="Cover">
+      <div class="section-inner hero-grid">
+        <div>
+          <div class="kicker">Asia TEFL 2026</div>
+          <h1>Enhancing Pre-service Teachers' Global Englishes Awareness through GenAI-Integrated Lesson Study</h1>
+          <div class="author">
+            Seongyong Lee (University College London)<br>
+            Binjie Sun (University of Nottingham Ningbo China)<br>
+            Yufan Liu (University of Nottingham Ningbo China)<br>
+            Jaeho Jeon (The University of Alabama)<br><br>
+            Email: seongyong.lee@ucl.ac.uk
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Divider: Background & Goal -->
+    <section class="divider" data-title="Background & Goal Divider">
+      <div class="spine-a"></div>
+      <div class="spine-b"></div>
+      <div class="spine-c"></div>
+      <div class="section-inner divider-copy">
+        <div class="kicker">Section 01</div>
+        <h2>Background &amp; Goal</h2>
+        <p>Global Englishes, research gaps, and the purpose of this study.</p>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="content" data-title="Why This Study?">
+      <div class="section-inner">
+        <div class="section-label">01 - INTRODUCTION</div>
+        <div class="headline"><h2>The Changing Landscape of English & AI</h2></div>
+        <div class="asym">
+          <div>
+            <div class="highlight-band">Critical gap: Few studies examine whether GenAI-integrated teacher education can foster Global Englishes (GE) awareness and critical AI literacy.</div>
+            <article class="card">
+              <div class="card-body">
+                <ul>
+                  <li>English use is increasingly <strong>multilingual</strong> and <strong>mediated by GenAI</strong></li>
+                  <li>Pre-service teachers (PSTs) must navigate ELT with AI tools that may privilege "standard" varieties</li>
+                  <li>GenAI demonstrates notable <strong>biases against under-represented English varieties</strong> (Dai et al., 2024; Lee et al., 2025c)</li>
+                  <li>PSTs remain <strong>under-prepared</strong> for using GenAI in GE-informed ELT classrooms</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="content" data-title="Background — GE">
+      <div class="section-inner">
+        <div class="section-label">02 - BACKGROUND</div>
+        <div class="headline"><h2>Rethinking English in a Global Context</h2></div>
+        <div class="agenda-grid">
+          <article class="card">
+            <div class="card-strip">World Englishes (WE)</div>
+            <div class="card-body">
+              <ul>
+                <li>Three circles of English use (Kachru, 1992)</li>
+                <li>Inner Circle | Outer Circle | Expanding Circle</li>
+              </ul>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-strip">English as a Lingua Franca (ELF)</div>
+            <div class="card-body">
+              <ul>
+                <li>Fluid, adaptable English across L1 backgrounds (Seidlhofer, 2011; Jenkins, 2015)</li>
+              </ul>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-strip">Global Englishes (GE)</div>
+            <div class="card-body">
+              <ul>
+                <li>Inclusive paradigm integrating WE + ELF perspectives (Galloway & Rose, 2015)</li>
+                <li>Emphasizes pluricentricity, diversity, and global ownership of English</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="content" data-title="Background — GELT">
+      <div class="section-inner">
+        <div class="section-label">02 - BACKGROUND</div>
+        <div class="headline"><h2>Pedagogical Implications of GE</h2></div>
+        <div class="asym">
+          <div>
+            <div class="highlight-band">GELT shifts perceptions of what English is, who owns it, and how it should be used (Rose & Galloway, 2019)</div>
+            <div class="mini-grid">
+              <article class="mini-card"><h3>1. Exposure</h3><p>Increase exposure to WE and ELF</p></article>
+              <article class="mini-card"><h3>2. Awareness</h3><p>Raise GE awareness</p></article>
+              <article class="mini-card"><h3>3. Strategies</h3><p>Raise awareness of ELF strategies</p></article>
+              <article class="mini-card"><h3>4. Multilingualism</h3><p>Recognize multilingualism</p></article>
+              <article class="mini-card"><h3>5. Culture & Identity</h3><p>Respect diverse culture and identity</p></article>
+              <article class="mini-card"><h3>6. Hiring</h3><p>Change teacher-hiring practices</p></article>
+            </div>
+          </div>
+          <aside class="side-panel">
+            <h3>Research Evidence</h3>
+            <p>Research shows GE interventions enhance acceptance of English diversity and ELF confidence (Boonsuk et al., 2022; Galloway & Rose, 2018)</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="content" data-title="Background — Tech & GE">
+      <div class="section-inner">
+        <div class="section-label">02 - BACKGROUND</div>
+        <div class="headline"><h2>Computer-Assisted GELT (CA-GELT)</h2></div>
+        <div class="asym">
+          <div>
+            <article class="card">
+              <div class="card-strip">Technology serves two functions in GE (Rose et al., 2021)</div>
+              <div class="card-body">
+                <ul>
+                  <li><strong>Awareness</strong>: Multimedia, mobile tech, online resources for English diversity exposure</li>
+                  <li><strong>ELF Interaction</strong>: Online communication tools for authentic intercultural exchange</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+          <aside class="side-panel">
+            <h3>Research Gap</h3>
+            <p>Limited studies on advanced technologies (AI chatbots, VR, GenAI) for holistic GE awareness. Prior studies often lacked quasi-experimental or mixed-methods rigor.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="content" data-title="Background — GenAI in ELT">
+      <div class="section-inner">
+        <div class="section-label">02 - BACKGROUND</div>
+        <div class="headline"><h2>The Double-Edged Sword of GenAI</h2></div>
+        <div class="framework-layout">
+          <div class="framework-grid">
+            <article class="framework-card">
+              <h3>Opportunities (Affordances)</h3>
+              <p>Task-based learning, psychological safety (anxiety-free interaction), iterative feedback (Jeon, 2022; Kim et al., 2022)</p>
+            </article>
+            <article class="framework-card">
+              <h3>Risks (Critical risk)</h3>
+              <p>GenAI defaults to <strong>native-speaker norms</strong>, potentially reinforcing linguistic hierarchies. Standard English bias in generated content and feedback.</p>
+            </article>
+          </div>
+          <aside class="side-panel">
+            <h3>The Need</h3>
+            <p>Teacher training must move beyond functional AI use to <strong>critical, inclusive AI literacy</strong>. May diminish PSTs' ELF communication intentions (Lee & Jeon, 2023).</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="content" data-title="Research Gap">
+      <div class="section-inner">
+        <div class="section-label">03 - RESEARCH GAP</div>
+        <div class="headline"><h2>What is Missing?</h2></div>
+        <div class="highlight-band">This study addresses these gaps through a 10-week GenAI-based GELT Protocol using a mixed-methods approach.</div>
+        <article class="card">
+          <div class="card-body">
+            <ul>
+              <li><strong>Gap 1</strong>: Limited empirical studies on GenAI-integrated teacher education for GE awareness</li>
+              <li><strong>Gap 2</strong>: Most technology-GE research focuses on basic tools; advanced AI/GenAI underexplored</li>
+              <li><strong>Gap 3</strong>: Existing studies often lack robust mixed-methods designs or control for pre-existing differences</li>
+              <li><strong>Gap 4</strong>: Insufficient attention to how PSTs <strong>perceive</strong> and <strong>critically evaluate</strong> GenAI biases in GE contexts</li>
+              <li><strong>Gap 5</strong>: Teacher PD frameworks rarely integrate GenAI literacy with GELT principles</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="content" data-title="Research Goal & RQs">
+      <div class="section-inner">
+        <div class="section-label">04 - RESEARCH GOAL</div>
+        <div class="headline"><h2>Purpose & Research Questions</h2></div>
+        <div class="asym">
+          <div>
+            <article class="card">
+              <div class="card-strip">Purpose</div>
+              <div class="card-body">
+                <p>To explore how the integration of GenAI tools into teacher training enhances pre-service teachers' GE awareness and shapes their beliefs regarding GenAI use in GE-informed ELT.</p>
+              </div>
+            </article>
+            <br>
+            <article class="card">
+              <div class="card-strip">Research Questions</div>
+              <div class="card-body">
+                <ul>
+                  <li><strong>RQ1</strong>: What are the effects of GenAI-integrated lesson study on future English teachers' GE awareness?</li>
+                  <li><strong>RQ2</strong>: How do the participants perceive the effectiveness of GenAI-integrated lesson study for GELT?</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+          <aside class="side-panel">
+            <h3>Frameworks</h3>
+            <p><strong>Theoretical Framework</strong>: CA-GELT (Lee et al., 2025a; Rose et al., 2021)</p>
+            <p><strong>Teacher Training Model</strong>: SQD (Synthesis of Qualitative Evidence) model (Jeon et al., 2022; Tondeur et al., 2022)</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="content" data-title="Theoretical Framework">
+      <div class="section-inner">
+        <div class="section-label">05 - THEORETICAL FRAMEWORK</div>
+        <div class="headline"><h2>CA-GELT & SQD</h2></div>
+        <div class="asym">
+          <div>
+            <article class="card">
+              <div class="card-strip">SQD-Based Teacher Training</div>
+              <div class="card-body">
+                <ul>
+                  <li>1. Alignment of theory and practice</li>
+                  <li>2. Modeling technology use</li>
+                  <li>3. Reflection</li>
+                  <li>4. Design-based learning</li>
+                  <li>5. Collaborative work</li>
+                  <li>6. Authentic teaching experiences</li>
+                  <li>7. Continuous feedback</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+          <aside class="side-panel">
+            <h3>CA-GELT Framework</h3>
+            <p>Two interconnected perspectives:</p>
+            <p>1. Utilizing technology to facilitate GE-oriented ELT (GELT)</p>
+            <p>2. Re-examining CALL practices through the lens of GE</p>
+            <div style="margin-top: 18px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); max-height: 280px; display: flex; align-items: center; justify-content: center; background: white;">
+              <img src="1. SQD.png" alt="SQD Model" style="max-height: 280px; max-width: 100%; object-fit: contain; display: block;">
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Divider 1 -->
+    <section class="divider" data-title="Methodology Divider">
+      <div class="spine-a"></div>
+      <div class="spine-b"></div>
+      <div class="spine-c"></div>
+      <div class="section-inner divider-copy">
+        <div class="kicker">Section 02</div>
+        <h2>Methodology</h2>
+        <p>Mixed-methods design, participants, and the 10-week GenAI-based GELT protocol.</p>
+      </div>
+    </section>
+
+    <!-- Slide 10 -->
+    <section class="content" data-title="Methodology Overview">
+      <div class="section-inner">
+        <div class="section-label">06 - METHODOLOGY</div>
+        <div class="headline"><h2>Mixed-Methods Design</h2></div>
+        <div class="asym">
+          <div>
+            <article class="card">
+              <div class="card-body">
+                <ul>
+                  <li><strong>Approach</strong>: Exploratory single-group mixed-methods (quantitative + qualitative) to deeply explore individual trajectories</li>
+                  <li><strong>Duration</strong>: 10-week intervention</li>
+                  <li><strong>Participants</strong>: 27 pre-service teachers (from 42 MA Applied Linguistics students at a Sino-foreign joint university in China)</li>
+                  <li><strong>Setting</strong>: Expanding Circle EFL context; cohort is homogeneous in educational level but diverse in prior technology-GE experiences</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+          <aside class="side-panel">
+            <h3>Data &amp; Analysis</h3>
+            <p><strong>Quantitative:</strong> Pre-/post-test GE awareness survey (n = 27) → Paired-samples t-test</p>
+            <p style="margin-top: 10px;"><strong>Qualitative:</strong> Semi-structured interviews (n = 12) → Thematic analysis</p>
+            <p style="margin-top: 10px;"><strong>Artefacts:</strong> Prompts, GenAI outputs, reflective journals, lesson plans → Content analysis</p>
+            <p style="margin-top: 10px;"><strong>Collection:</strong> Pre-survey (W1) → Tasks / Plans / Reflections (W5–10) → Interviews &amp; Post-survey (W12)</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- Slide 12 -->
+    <section class="content" data-title="Research Procedure">
+      <div class="section-inner">
+        <div class="section-label">06 - METHODOLOGY</div>
+        <div class="headline"><h2>10-Week Timeline: GenAI-Based GELT Protocol</h2></div>
+        <table class="timeline-table">
+          <thead>
+            <tr>
+              <th>Phase</th>
+              <th>Weeks</th>
+              <th>Focus</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Foundation</strong></td>
+              <td>1–2</td>
+              <td>TPACK concepts; GenAI-CA-GELT link; GELT activities</td>
+            </tr>
+            <tr>
+              <td><strong>Skill Building</strong></td>
+              <td>3–4</td>
+              <td>GenAI operation; Designing GPTs/images; GE content & materials</td>
+            </tr>
+            <tr>
+              <td><strong>Lesson Study</strong></td>
+              <td>5–10</td>
+              <td>Lesson planning workshops; GenAI integration; Peer/instructor feedback; Final lesson plan</td>
+            </tr>
+            <tr>
+              <td><strong>Micro-Teaching</strong></td>
+              <td>11</td>
+              <td>Teaching demos; Peer observation; CA-GELT & TPACK feedback; Problem noticing</td>
+            </tr>
+            <tr>
+              <td><strong>Reflection</strong></td>
+              <td>12</td>
+              <td>TPACK reflection; Problem solutions; TPACK enhancement strategies</td>
+            </tr>
+          </tbody>
+        </table>
+        <br>
+        <div class="chip">Data Collection Points: Pre-survey (W1) → Tasks/Plans (W5-10) → Interviews/Post-survey (W12)</div>
+      </div>
+    </section>
+
+    <!-- Slide 13 -->
+    <section class="content" data-title="Data Collection">
+      <div class="section-inner">
+        <div class="section-label">06 - METHODOLOGY</div>
+        <div class="headline"><h2>Three-Layered Data &amp; Analysis</h2></div>
+        <div class="agenda-grid">
+          <article class="card">
+            <div class="card-strip">1. Quantitative</div>
+            <div class="card-body">
+              <p><strong>GE Awareness Survey (n = 27)</strong></p>
+              <ul>
+                <li>Attitude: Local English</li>
+                <li>Attitude: Other Englishes</li>
+                <li>Native-speakerism</li>
+                <li>ELF Communication Confidence</li>
+                <li>Intention for ELF Communication</li>
+                <li>Intention to Adopt GELT</li>
+              </ul>
+              <p style="margin-top: 12px; color: var(--bright); font-weight: 700;">Analysis: Paired-samples t-test</p>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-strip">2. Qualitative</div>
+            <div class="card-body">
+              <p><strong>Semi-Structured Interviews (n = 12)</strong></p>
+              <ul>
+                <li>Focus: Affordances, constraints, AI bias perception, belief change</li>
+                <li>Adapted from Jeon et al. (2024) and Lee et al. (2025a)</li>
+              </ul>
+              <p style="margin-top: 12px; color: var(--bright); font-weight: 700;">Analysis: Thematic analysis</p>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-strip">3. Artefacts</div>
+            <div class="card-body">
+              <p><strong>Reflective Documents</strong></p>
+              <ul>
+                <li>Prompts</li>
+                <li>GenAI outputs</li>
+                <li>Reflective journals</li>
+                <li>Lesson plans</li>
+              </ul>
+              <p style="margin-top: 12px; color: var(--bright); font-weight: 700;">Analysis: Content analysis &amp; reflective coding</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Divider 2 -->
+    <section class="divider" data-title="Results Divider">
+      <div class="spine-a"></div>
+      <div class="spine-b"></div>
+      <div class="spine-c"></div>
+      <div class="section-inner divider-copy">
+        <div class="kicker">Section 03</div>
+        <h2>Results</h2>
+        <p>Quantitative improvements in GE awareness and qualitative insights into affordances and tensions.</p>
+      </div>
+    </section>
+
+    <!-- Slide 14 -->
+    <section class="content" data-title="Quantitative Results">
+      <div class="section-inner">
+        <div class="section-label">07 - SURVEY RESULTS</div>
+        <div class="headline"><h2>Enhanced GE Awareness</h2></div>
+        <div class="highlight-band">Note: Participants moved from deficit views of their own English toward a sense of ownership and legitimacy in global communication.</div>
+        <div class="asym">
+          <div>
+            <article class="card survey-card">
+              <div class="card-strip">Significant Pre–Post Improvement</div>
+              <div class="card-body">
+                <div class="checklist-item"><span class="check">✔</span><span class="text">Enhanced acceptance of <strong>local English</strong> for international communication</span></div>
+                <div class="checklist-item"><span class="check">✔</span><span class="text">Greater acceptance of <strong>other Englishes</strong> (diversity attitudes)</span></div>
+                <div class="checklist-item"><span class="check">✔</span><span class="text">Reduced <strong>native-speakerism</strong> (lowered adherence to NS norms)</span></div>
+                <div class="checklist-item"><span class="check">✔</span><span class="text">Increased <strong>ELF communication confidence</strong></span></div>
+                <div class="checklist-item"><span class="check">✔</span><span class="text">Stronger <strong>intention for ELF communication</strong></span></div>
+                <div class="checklist-item"><span class="check">✔</span><span class="text">Higher <strong>willingness to incorporate GELT</strong> into future teaching</span></div>
+              </div>
+            </article>
+          </div>
+          <aside class="side-panel">
+            <h3>Survey Findings</h3>
+            <p>Paired-samples t-test revealed statistically significant improvements in post-test scores across all dimensions.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 15 -->
+    <section class="content" data-title="Qualitative: Affordances (1)">
+      <div class="section-inner">
+        <div class="section-label">08 - INTERVIEW FINDINGS</div>
+        <div class="headline"><h2>Enhanced Acceptance & AI Bias Awareness</h2></div>
+        <div class="framework-layout">
+          <div class="framework-grid">
+            <article class="framework-card">
+              <h3>1. Enhanced acceptance of local and other Englishes</h3>
+              <p>"My English is acceptable for intercultural communication." Recognition of diverse English varieties as legitimate. <em>(Student 4)</em></p>
+            </article>
+            <article class="framework-card">
+              <h3>2. Increased sensitivity to ideology and bias in GenAI outputs</h3>
+              <p>Participants noticed GenAI defaulting to "standard" English norms. Critical awareness developed: "AI seems to prefer American English even when I ask for other varieties." <em>(Student 7)</em></p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 16 -->
+    <section class="content" data-title="Qualitative: Affordances (2)">
+      <div class="section-inner">
+        <div class="section-label">08 - INTERVIEW FINDINGS</div>
+        <div class="headline"><h2>Empowerment through AI-Mediated GELT</h2></div>
+        <div class="framework-layout">
+          <div class="framework-grid">
+            <article class="framework-card">
+              <h3>3. Improved ability to design GELT-consistent materials</h3>
+              <p>Participants crafted GELT-aligned objectives and selected appropriate input. Used GenAI to generate and iteratively revise tasks emphasizing intelligibility, variation exposure, and ELF-oriented strategies. "I could ask the AI to produce a listening task with Indian English, then refine it until it felt authentic for my future class." <em>(Student 2)</em></p>
+            </article>
+            <article class="framework-card">
+              <h3>4. Emerging critical AI literacy practices</h3>
+              <p>Developed guided reflections targeting pedagogical decisions. Evaluated potential AI bias systematically. Grew from "AI users" to "critical educational agents." "Now I always check whether the AI output assumes a native speaker as the ideal model before I use it in my lesson plan." <em>(Student 9)</em></p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 17 -->
+    <section class="content" data-title="Qualitative: Tensions">
+      <div class="section-inner">
+        <div class="section-label">08 - INTERVIEW FINDINGS</div>
+        <div class="headline"><h2>Tensions & Challenges: When GenAI Defaults to Standard Norms</h2></div>
+        <div class="highlight-band">Key Insight: Tensions underscore the need for explicit evaluation criteria and reflection scaffolds in GenAI-integrated teacher education.</div>
+        <article class="card">
+          <div class="card-body">
+            <ul>
+              <li><strong>Persistent AI bias</strong>: GenAI tools consistently generated "standard" English formulations even when prompted for diversity. "Even after I specified Singaporean English, the model still corrected me toward American grammar." <em>(Student 11)</em></li>
+              <li><strong>Identity tensions</strong>: Some PSTs still felt pressure to master "native-like" English for professional credibility. "I know GE is important, but parents and employers still expect a British or American accent." <em>(Student 5)</em></li>
+              <li><strong>Scaffolding needs</strong>: Critical evaluation required explicit criteria and reflection scaffolds. Without guidance, participants initially accepted AI outputs uncritically. "At first I just copied whatever ChatGPT gave me; I didn't know what to question." <em>(Student 3)</em></li>
+              <li><strong>Practical constraints</strong>: Time-intensive iterative revision process; not all GenAI platforms equally responsive to GELT prompts. "It took several rounds of prompting to get materials that truly reflected ELF principles." <em>(Student 8)</em></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Divider 3 -->
+    <section class="divider" data-title="Discussion Divider">
+      <div class="spine-a"></div>
+      <div class="spine-b"></div>
+      <div class="spine-c"></div>
+      <div class="section-inner divider-copy">
+        <div class="kicker">Section 04</div>
+        <h2>Discussion & Implications</h2>
+        <p>Transforming linguistic ideologies and the future of ELT in the GenAI era.</p>
+      </div>
+    </section>
+
+    <!-- Slide 18 -->
+    <section class="content" data-title="Discussion">
+      <div class="section-inner">
+        <div class="section-label">08 - DISCUSSION</div>
+        <div class="headline"><h2>Transforming Linguistic Ideologies through Critical AI Engagement</h2></div>
+        <div class="asym">
+          <div>
+            <article class="card">
+              <div class="card-body">
+                <ul>
+                  <li><strong>Quantitative + Qualitative convergence</strong>: Structured GenAI engagement within a GELT framework reorients PSTs from deficit views to <strong>ownership and legitimacy</strong> in global communication</li>
+                  <li><strong>CA-GELT in the GenAI era</strong>: Technology is not merely a delivery tool but a <strong>critical site</strong> for examining linguistic diversity</li>
+                  <li><strong>Comparison with prior research</strong>: Extends Lee et al. (2025a) by shifting from AI chatbots in metaverse to <strong>GenAI-integrated lesson study</strong> with broader TPACK implications</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+          <aside class="side-panel">
+            <h3>Why it works</h3>
+            <p>Hands-on, reflective engagement with GenAI transforms beliefs through:</p>
+            <p>1. <strong>Exposure</strong> to diverse English representations</p>
+            <p>2. <strong>Practice</strong> in designing inclusive materials</p>
+            <p>3. <strong>Reflection</strong> on AI bias and pedagogical decisions</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 19 -->
+    <section class="content" data-title="Implications">
+      <div class="section-inner">
+        <div class="section-label">09 - IMPLICATIONS</div>
+        <div class="headline"><h2>Academic & Pedagogical Implications</h2></div>
+        <div class="agenda-grid">
+          <article class="card">
+            <div class="card-strip">For Research</div>
+            <div class="card-body">
+              <ul>
+                <li>Move beyond functional AI affordances to examine how AI reinforces or challenges <strong>linguistic hierarchies</strong></li>
+                <li>Future studies should explore longitudinal effects and diverse institutional contexts</li>
+              </ul>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-strip">For Teacher Education</div>
+            <div class="card-body">
+              <ul>
+                <li><strong>Paradigm shift</strong>: Away from native-speaker-centric ELT models toward <strong>GELT-informed, equity-oriented PD</strong></li>
+                <li>Embed <strong>GenAI-based GELT protocols</strong> within CALL courses</li>
+                <li>Equip PSTs to be <strong>educational agents challenging linguistic bias</strong></li>
+              </ul>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-strip">For Practice</div>
+            <div class="card-body">
+              <ul>
+                <li>Provide <strong>explicit evaluation criteria</strong> for GenAI outputs</li>
+                <li>Design <strong>reflection scaffolds</strong> that target pedagogical decision-making and AI bias detection</li>
+                <li>Encourage <strong>iterative revision</strong> rather than one-shot AI generation</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 20 -->
+    <section class="content" data-title="Conclusion">
+      <div class="section-inner">
+        <div class="section-label">10 - CONCLUSION</div>
+        <div class="headline"><h2>Key Takeaways</h2></div>
+        <div class="highlight-band">"By aligning CALL practices with GELT principles, we can foster both technological and intercultural competence in future teachers."</div>
+        <article class="card">
+          <div class="card-body">
+            <ul>
+              <li>1. A <strong>10-week GenAI-based GELT Protocol</strong> significantly enhanced PSTs' GE awareness across all measured dimensions</li>
+              <li>2. PSTs developed <strong>critical AI literacy</strong> — recognizing and addressing GenAI's native-speaker bias</li>
+              <li>3. <strong>Lesson study + reflective practice</strong> proved effective for integrating technology with inclusive language pedagogy</li>
+              <li>4. <strong>Tensions remain</strong>: GenAI defaults require explicit scaffolding; PSTs need ongoing support to maintain critical stance</li>
+              <li>5. <strong>The future of ELT</strong>: Teachers must navigate AI tools while promoting <strong>linguistic pluralism</strong> in the classroom</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Slide 21 -->
+    <section class="closing" data-title="Closing">
+      <div class="section-inner closing-copy">
+        <h2>
+          <span class="en">THANK YOU</span>
+          <span class="ko">감사합니다</span>
+          <span class="zh">谢谢</span>
+        </h2>
+        <p class="author">Seongyong Lee</p>
+        <p class="author">University College London</p>
+        <p class="author">seongyong.lee@ucl.ac.uk</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const deck = document.getElementById('deck');
+    const sections = [...deck.querySelectorAll('section')];
+    const dotsContainer = document.querySelector('.nav-dots');
+    
+    // Generate dots dynamically based on sections
+    sections.forEach((sec, i) => {
+      const btn = document.createElement('button');
+      btn.setAttribute('aria-label', sec.getAttribute('data-title') || `Slide ${i+1}`);
+      btn.setAttribute('data-index', i);
+      dotsContainer.appendChild(btn);
+    });
+    
+    const dots = [...document.querySelectorAll('.nav-dots button')];
+    const logoFixed = document.getElementById('logoFixed');
+    const logos = {
+      white: 'white_ucl_logo.jpg',
+      purple: 'purple_ucl_logo.png'
+    };
+    let activeIndex = 0;
+    let wheelLocked = false;
+
+    function syncLogo(index) {
+      const section = sections[index];
+      const isDark = section.classList.contains('hero') || section.classList.contains('closing') || section.classList.contains('divider');
+      const isLarge = section.classList.contains('hero') || section.classList.contains('closing');
+      
+      logoFixed.src = isDark ? logos.white : logos.purple;
+      logoFixed.style.width = isLarge ? '345px' : '150px';
+      logoFixed.style.bottom = isLarge ? '22px' : '14px';
+    }
+
+    function activate(index) {
+      activeIndex = Math.max(0, Math.min(index, sections.length - 1));
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === activeIndex));
+      syncLogo(activeIndex);
+    }
+
+    function goTo(index) {
+      activate(index);
+      sections[activeIndex].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    dots.forEach((dot, index) => dot.addEventListener('click', () => goTo(index)));
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const index = sections.indexOf(entry.target);
+          if (index >= 0) activate(index);
+        }
+      });
+    }, { root: deck, threshold: 0.6 });
+
+    sections.forEach((section) => observer.observe(section));
+    activate(0);
+
+    window.addEventListener('keydown', (event) => {
+      if (window.innerWidth <= 980) return;
+      if (['ArrowDown', 'PageDown', ' '].includes(event.key)) {
+        event.preventDefault();
+        goTo(activeIndex + 1);
+      }
+      if (['ArrowUp', 'PageUp'].includes(event.key)) {
+        event.preventDefault();
+        goTo(activeIndex - 1);
+      }
+      if (event.key === 'Home') goTo(0);
+      if (event.key === 'End') goTo(sections.length - 1);
+    }, { passive: false });
+
+    deck.addEventListener('wheel', (event) => {
+      if (window.innerWidth <= 980) return;
+      if (document.activeElement && document.activeElement.tagName === 'IFRAME') return;
+      if (wheelLocked || Math.abs(event.deltaY) < 18) return;
+      event.preventDefault();
+      wheelLocked = true;
+      goTo(activeIndex + (event.deltaY > 0 ? 1 : -1));
+      window.setTimeout(() => { wheelLocked = false; }, 700);
+    }, { passive: false });
+  </script>
+</body>
+</html>
